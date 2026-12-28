@@ -1,0 +1,18 @@
+{
+  "name": "はじめてのPWA",
+  "short_name": "PWA",
+  "description": "シンプルなPWA動作確認ページ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eff6ff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
