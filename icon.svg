@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2563eb"/>
-  <text x="256" y="320" fill="#ffffff" font-family="sans-serif"
-        font-size="248" font-weight="700" text-anchor="middle">こ</text>
+  <rect width="512" height="512" rx="112" fill="#426b54"/>
+  <path d="M164 92h132l76 76v252a20 20 0 0 1-20 20H164a20 20 0 0 1-20-20V112a20 20 0 0 1 20-20Z" fill="#fffefa"/>
+  <path d="M296 92v76h76M196 244h128M196 296h128M196 348h90" fill="none" stroke="#426b54" stroke-linecap="round" stroke-linejoin="round" stroke-width="22"/>
 </svg>

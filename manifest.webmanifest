@@ -1,12 +1,12 @@
 {
-  "name": "はじめてのPWA",
-  "short_name": "PWA",
-  "description": "シンプルなPWA動作確認ページ",
+  "name": "メモ帳",
+  "short_name": "メモ帳",
+  "description": "スマホで使えるシンプルなメモ帳アプリ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#eff6ff",
-  "theme_color": "#2563eb",
+  "background_color": "#f8f7f4",
+  "theme_color": "#f8f7f4",
   "icons": [
     {
       "src": "./icon.svg",

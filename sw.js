@@ -1,7 +1,8 @@
-const CACHE_NAME = "hello-pwa-v1";
+const CACHE_NAME = "memo-pwa-v1";
 const APP_FILES = [
   "./",
   "./index.html",
+  "./app.js",
   "./manifest.webmanifest",
   "./icon.svg"
 ];

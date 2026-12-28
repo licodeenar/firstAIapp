@@ -3,61 +3,138 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#2563eb" />
-    <meta name="description" content="シンプルなPWA動作確認ページ" />
-    <title>はじめてのPWA</title>
+    <meta name="theme-color" content="#f8f7f4" />
+    <meta name="description" content="スマホで使えるシンプルなメモ帳アプリ" />
+    <title>メモ帳</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon.svg" />
     <style>
       :root {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-          sans-serif;
-        color: #172033;
-        background: #eff6ff;
+        color-scheme: light;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #25251f;
+        background: #f8f7f4;
+        --muted: #77766f;
+        --line: #e8e6df;
+        --accent: #426b54;
       }
-
-      * {
-        box-sizing: border-box;
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; min-height: 100vh; min-height: 100dvh; }
+      button, input, textarea { font: inherit; }
+      button { cursor: pointer; }
+      button:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 3px solid #a9c5b2;
+        outline-offset: 2px;
       }
-
-      body {
-        margin: 0;
-        min-height: 100vh;
-        min-height: 100dvh;
+      .shell { width: min(100%, 1000px); min-height: 100vh; min-height: 100dvh; margin: auto; padding: 0 28px 28px; }
+      header { display: flex; min-height: 82px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+      h1, h2, p { margin: 0; }
+      h1 { font-size: 1.25rem; }
+      header p { margin-top: 3px; color: var(--muted); font-size: .8rem; }
+      .button {
+        min-height: 44px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--accent);
+        color: white;
+        font-weight: 650;
       }
-
-      main {
+      .button:hover { background: #31523f; }
+      .button:disabled { cursor: not-allowed; opacity: .55; }
+      .status { min-height: 34px; padding: 9px 0; color: var(--muted); font-size: .85rem; }
+      .status[data-kind="error"] { color: #a33c32; }
+      .workspace {
         display: grid;
-        min-height: 100vh;
-        min-height: 100dvh;
-        place-items: center;
-        padding: 24px;
-        background:
-          radial-gradient(circle at top right, #bfdbfe 0, transparent 42%),
-          linear-gradient(145deg, #eff6ff, #ffffff);
+        min-height: min(680px, calc(100dvh - 135px));
+        grid-template-columns: minmax(250px, .8fr) minmax(0, 1.6fr);
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #fffefa;
       }
-
-      h1 {
-        margin: 0;
-        color: #1d4ed8;
-        font-size: clamp(2.5rem, 12vw, 5rem);
-        line-height: 1.1;
-        letter-spacing: 0.02em;
+      .list-pane { display: flex; min-width: 0; flex-direction: column; border-right: 1px solid var(--line); }
+      .list-heading { display: flex; align-items: baseline; justify-content: space-between; padding: 20px 18px 12px; }
+      .list-heading h2 { font-size: .95rem; }
+      .count { color: var(--muted); font-size: .78rem; }
+      .search { padding: 0 14px 14px; }
+      .search input { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #faf9f6; }
+      .notes { display: flex; flex: 1; flex-direction: column; gap: 5px; overflow: auto; padding: 0 10px 12px; }
+      .note {
+        width: 100%;
+        padding: 13px 12px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+      }
+      .note:hover { background: #f8f7f2; }
+      .note[aria-current="true"] { border-color: #dce7de; background: #f0f5f0; }
+      .note-title, .note-excerpt, .note-date { display: block; }
+      .note-title { overflow: hidden; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+      .note-excerpt { display: -webkit-box; overflow: hidden; margin-top: 5px; color: var(--muted); font-size: .82rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+      .note-date { margin-top: 8px; color: #929189; font-size: .72rem; }
+      .empty-list { padding: 24px 18px; color: var(--muted); font-size: .88rem; line-height: 1.7; text-align: center; }
+      .editor { display: flex; min-width: 0; flex-direction: column; padding: 22px 30px; }
+      .back { display: none; min-height: 40px; align-self: flex-start; border: 0; background: none; color: #31523f; font-weight: 650; }
+      .placeholder { display: grid; flex: 1; place-content: center; color: var(--muted); text-align: center; }
+      .form { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+      .form[hidden], .placeholder[hidden] { display: none; }
+      .title { width: 100%; margin: 8px 0 16px; padding: 8px 0; border: 0; background: transparent; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 700; }
+      .title::placeholder, .content::placeholder { color: #aaa89f; }
+      .content { width: 100%; flex: 1; resize: none; padding: 0 0 18px; border: 0; background: transparent; color: #45443e; font-size: 1rem; line-height: 1.8; }
+      .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+      .hint { color: var(--muted); font-size: .75rem; }
+      .actions { display: flex; gap: 8px; }
+      .delete { min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 11px; background: white; color: #a33c32; font-weight: 600; }
+      @media (max-width: 680px) {
+        .shell { padding: 0 14px max(14px, env(safe-area-inset-bottom)); }
+        header { min-height: 72px; }
+        header p { font-size: .72rem; }
+        .button { min-height: 42px; padding: 0 13px; font-size: .9rem; }
+        .workspace { min-height: calc(100dvh - 112px); grid-template-columns: 1fr; border-radius: 15px; }
+        .editor { display: none; padding: 10px 18px max(18px, env(safe-area-inset-bottom)); }
+        .workspace.editing .list-pane { display: none; }
+        .workspace.editing .editor { display: flex; }
+        .back { display: inline-flex; align-items: center; }
+        .content { min-height: 180px; }
+        .hint { display: none; }
       }
     </style>
+    <script src="./app.js" defer></script>
   </head>
   <body>
-    <main>
-      <h1>こんにちは</h1>
-    </main>
-
-    <script>
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js");
-        });
-      }
-    </script>
+    <div class="shell">
+      <header>
+        <div><h1>メモ帳</h1><p>思いついたことを、すぐメモ。</p></div>
+        <button class="button" id="newNote" type="button">＋ 新しいメモ</button>
+      </header>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <main class="workspace" id="workspace">
+        <section class="list-pane" aria-label="メモ一覧">
+          <div class="list-heading"><h2>すべてのメモ</h2><span class="count" id="count">0件</span></div>
+          <div class="search"><input id="search" type="search" placeholder="メモを検索" aria-label="メモを検索" /></div>
+          <div class="notes" id="notes" role="list"></div>
+          <p class="empty-list" id="empty">まだメモはありません。「新しいメモ」から作成できます。</p>
+        </section>
+        <section class="editor" aria-label="メモ編集">
+          <button class="back" id="back" type="button">← メモ一覧</button>
+          <p class="placeholder" id="placeholder">メモを選ぶか、新しく作成してください。</p>
+          <form class="form" id="form" hidden>
+            <input class="title" id="title" type="text" placeholder="タイトル" maxlength="100" aria-label="メモのタイトル" />
+            <textarea class="content" id="content" placeholder="ここにメモを入力..." aria-label="メモの内容"></textarea>
+            <div class="form-footer">
+              <span class="hint">この端末に保存されます</span>
+              <div class="actions">
+                <button class="delete" id="delete" type="button" hidden>削除</button>
+                <button class="button" id="save" type="submit">保存</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
   </body>
 </html>
