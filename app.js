@@ -12,11 +12,40 @@ const placeholder = document.querySelector("#placeholder");
 const deleteButton = document.querySelector("#delete");
 const saveButton = document.querySelector("#save");
 const statusElement = document.querySelector("#status");
+const themeToggle = document.querySelector("#themeToggle");
+const themeIcon = document.querySelector("#themeIcon");
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
 let notes = [];
 let activeNoteId = null;
 let savedFields = { title: "", content: "" };
 let storageReady = true;
+const THEME_STORAGE_KEY = "firstAIapp.theme";
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const isDark = theme === "dark";
+  themeIcon.textContent = isDark ? "☀" : "☾";
+  themeToggle.setAttribute(
+    "aria-label",
+    isDark ? "ライトモードに切り替え" : "ダークモードに切り替え"
+  );
+  themeToggle.setAttribute("title", isDark ? "ライトモードに切り替え" : "ダークモードに切り替え");
+  themeColorMeta.setAttribute("content", isDark ? "#171915" : "#f8f7f4");
+}
+
+applyTheme(document.documentElement.dataset.theme);
+
+themeToggle.addEventListener("click", () => {
+  const nextTheme =
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(nextTheme);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  } catch (error) {
+    console.error("テーマ設定を保存できませんでした", error);
+  }
+});
 
 function setStatus(message, kind = "info") {
   statusElement.textContent = message;
